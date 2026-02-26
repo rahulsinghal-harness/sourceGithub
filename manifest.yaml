@@ -1,0 +1,285 @@
+version: "1.0"
+
+# Custom GitHub streams that extend the base airbyte/source-github connector.
+# Each stream is scoped per-repository using the {repository} placeholder (replaced with "owner/repo").
+
+streams:
+  - name: languages
+    description: "Programming languages and their byte counts for each repository"
+    path: "/repos/{repository}/languages"
+    primary_key: "repository"
+    # The languages API returns a single JSON object {"Python": 12345, ...}, not an array.
+    # response_mode: single_object wraps it as {"repository": "...", "languages": {<the map>}}
+    response_mode: single_object
+    response_wrap_key: languages
+    schema:
+      properties:
+        repository:
+          type: string
+          description: "Full repository name (owner/repo)"
+        languages:
+          type: object
+          description: "Map of language name to bytes of code"
+          additionalProperties:
+            type: integer
+
+  - name: contributors
+    description: "Repository contributors with commit counts (includes anonymous contributors)"
+    path: "/repos/{repository}/contributors"
+    primary_key:
+      - repository
+      - id
+    params:
+      anon: "1"
+    schema:
+      properties:
+        repository:
+          type: string
+        login:
+          type:
+            - string
+            - "null"
+        id:
+          type:
+            - integer
+            - "null"
+        node_id:
+          type:
+            - string
+            - "null"
+        avatar_url:
+          type:
+            - string
+            - "null"
+        gravatar_id:
+          type:
+            - string
+            - "null"
+        url:
+          type:
+            - string
+            - "null"
+        html_url:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+          description: "User or Anonymous"
+        site_admin:
+          type:
+            - boolean
+            - "null"
+        contributions:
+          type:
+            - integer
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+          description: "Only present for anonymous contributors"
+        name:
+          type:
+            - string
+            - "null"
+          description: "Only present for anonymous contributors"
+
+  - name: repo_teams
+    description: "Teams with access to the repository and their permission levels"
+    path: "/repos/{repository}/teams"
+    primary_key:
+      - repository
+      - id
+    schema:
+      properties:
+        repository:
+          type: string
+        id:
+          type: integer
+        node_id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        slug:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        privacy:
+          type:
+            - string
+            - "null"
+        notification_setting:
+          type:
+            - string
+            - "null"
+        permission:
+          type:
+            - string
+            - "null"
+          description: "Team permission level on the repo (pull, push, admin, maintain, triage)"
+        url:
+          type:
+            - string
+            - "null"
+        html_url:
+          type:
+            - string
+            - "null"
+        repositories_url:
+          type:
+            - string
+            - "null"
+        members_url:
+          type:
+            - string
+            - "null"
+        parent:
+          type:
+            - object
+            - "null"
+          description: "Parent team if this is a child team"
+
+  - name: releases_latest
+    description: "Most recent releases for each repository (newest first)"
+    path: "/repos/{repository}/releases"
+    primary_key: id
+    # Number of releases per repo is controlled by the releases_per_repo config field (default: 5).
+    # Set max_pages: 1 so only the first page is fetched.
+    max_pages: 1
+    params_from_config:
+      per_page: releases_per_repo
+    params:
+      per_page: "5"
+    schema:
+      properties:
+        repository:
+          type: string
+        id:
+          type: integer
+        node_id:
+          type:
+            - string
+            - "null"
+        tag_name:
+          type:
+            - string
+            - "null"
+        target_commitish:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        body:
+          type:
+            - string
+            - "null"
+        draft:
+          type:
+            - boolean
+            - "null"
+        prerelease:
+          type:
+            - boolean
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+        published_at:
+          type:
+            - string
+            - "null"
+        url:
+          type:
+            - string
+            - "null"
+        html_url:
+          type:
+            - string
+            - "null"
+        tarball_url:
+          type:
+            - string
+            - "null"
+        zipball_url:
+          type:
+            - string
+            - "null"
+        author:
+          type:
+            - object
+            - "null"
+          properties:
+            login:
+              type:
+                - string
+                - "null"
+            id:
+              type:
+                - integer
+                - "null"
+            avatar_url:
+              type:
+                - string
+                - "null"
+            html_url:
+              type:
+                - string
+                - "null"
+            type:
+              type:
+                - string
+                - "null"
+        assets:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+            properties:
+              url:
+                type:
+                  - string
+                  - "null"
+              id:
+                type:
+                  - integer
+                  - "null"
+              name:
+                type:
+                  - string
+                  - "null"
+              content_type:
+                type:
+                  - string
+                  - "null"
+              state:
+                type:
+                  - string
+                  - "null"
+              size:
+                type:
+                  - integer
+                  - "null"
+              download_count:
+                type:
+                  - integer
+                  - "null"
+              browser_download_url:
+                type:
+                  - string
+                  - "null"

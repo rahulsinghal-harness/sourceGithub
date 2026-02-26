@@ -1,0 +1,24 @@
+# See https://docs.airbyte.com/connector-development/testing-connectors/connector-acceptance-tests-reference
+connector_image: rahulsinghal-harness/sourcegithub:latest
+test_strictness_level: low
+acceptance_tests:
+  spec:
+    tests:
+      - spec_path: "source_custom_github/spec.json"
+  connection:
+    tests:
+      - config_path: "test/secrets/config.json"
+        status: "succeed"
+  discovery:
+    tests:
+      - config_path: "test/secrets/config.json"
+  basic_read:
+    tests:
+      - config_path: "test/secrets/config.json"
+        configured_catalog_path: "test/configured_catalog.json"
+  incremental:
+    bypass_reason: "Custom streams do not implement incremental sync"
+  full_refresh:
+    tests:
+      - config_path: "test/secrets/config.json"
+        configured_catalog_path: "test/configured_catalog.json"

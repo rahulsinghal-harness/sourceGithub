@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+.env
+secrets/
+test/secrets/*
+!test/secrets/.gitkeep
+.venv/
+venv/

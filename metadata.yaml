@@ -1,0 +1,18 @@
+data:
+  allowedHosts:
+    hosts:
+      - api.github.com
+  connectorSubtype: api
+  connectorType: source
+  dockerImageTag: 0.1.0
+  dockerRepository: rahulsinghal-harness/sourceGithub
+  name: GitHub (Harness Fork)
+  releaseStage: alpha
+  supportLevel: community
+  documentationUrl: https://docs.airbyte.com/integrations/sources/github
+  tags:
+    - cdk:python
+    - language:python
+  connectorBuildOptions:
+    baseImage: airbyte/source-github:1.8.40
+metadataSpecVersion: "1.0"

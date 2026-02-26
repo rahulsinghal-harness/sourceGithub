@@ -1,0 +1,10 @@
+{
+  "credentials": {
+    "option_title": "PAT Credentials",
+    "personal_access_token": "ghp_YOUR_TOKEN_HERE"
+  },
+  "repositories": [
+    "airbytehq/airbyte"
+  ],
+  "releases_per_repo": 5
+}
